@@ -1799,16 +1799,33 @@ class SourceBrowser(object):
             except:
                 pass
 
+        # Record the requested filters, not the user's hidden access constraints.
+        # Keep each value on one printable ASCII line for FITS and text headers.
+        def headerValue(value):
+            line=" ".join(str(value).splitlines())
+            return line.encode("unicode_escape").decode("ascii")
+
+        metadata={
+            "DL_UTC": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "QRA_DEG": headerValue(queryRADeg),
+            "QDEC_DEG": headerValue(queryDecDeg),
+            "QBOX_AM": headerValue(querySearchBoxArcmin),
+            "QOTHER": headerValue(queryOtherConstraints),
+        }
+        comments=["%s = %s" % (key, value) for key, value in metadata.items()]
+
         tmpFile, tmpFileName=tempfile.mkstemp()
         if fileFormat == 'cat':
+            tab.meta.setdefault('comments', []).extend(comments)
             tab.write(tmpFileName+".cat", format = 'ascii')
         elif fileFormat == 'fits':
             if len(tab.keys()) > 999:
                 raise Exception("FITS table format does not support 1000+ columns")
+            tab.meta.update(metadata)
             tab.write(tmpFileName+".fits", format = 'fits')
         elif fileFormat == 'reg':
-            catalogTools.tab2DS9(tab, tmpFileName+".reg")
-        
+            catalogTools.tab2DS9(tab, tmpFileName+".reg", comments = comments)
+
         cherrypy.response.headers['Content-Disposition']='attachment; filename="%s.%s"' % (self.configDict['catalogDownloadFileName'], fileFormat)
         
         # This may not be the nicest thing to do... but seems to work
