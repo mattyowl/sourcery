@@ -8,8 +8,10 @@ surveys, and overplotting catalogs and contours), controls for editing user-defi
 (e.g., comments on each object), a table of objects found in NED in the same region, and a full table
 of the object properties.
 
-The catalog can be queried to select subsets of objects, and the output can be exported as a .fits table, 
-.csv, or DS9 .reg (region) file.
+Query results can be exported as a FITS table (`.fits`), an ASCII catalog (`.cat`), or a DS9 region file (`.reg`).
+The FITS table header and the comment lines in text downloads record the UTC download time (`DL_UTC`),
+right ascension and declination in degrees (`QRA_DEG`, `QDEC_DEG`), search box in arcminutes (`QBOX_AM`),
+and other user-supplied constraints (`QOTHER`).
 
 To get an idea of how Sourcery works and see some screenshots, take a look at the 
 [example](examples/E-D56/README.md).

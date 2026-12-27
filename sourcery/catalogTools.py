@@ -28,7 +28,6 @@ import urllib3
 import sys
 import time
 import astropy.table as atpy
-import datetime
 import IPython
 
 #-------------------------------------------------------------------------------------------------------------
@@ -118,7 +117,7 @@ def clipSmoothedTanResampledImage(obj, mapData, mapWCS, sizeDeg, gaussSmoothArcS
     return tanClip
         
 #-------------------------------------------------------------------------------------------------------------
-def tab2DS9(tab, outFileName, color = "cyan"):
+def tab2DS9(tab, outFileName, color = "cyan", comments = ()):
     """Writes atpy Table into a ds9 region file.
     
     If color == 'key', then use 'color' key in object dictionary to set color.
@@ -126,9 +125,9 @@ def tab2DS9(tab, outFileName, color = "cyan"):
     """
 
     outFile=open(outFileName, "w")
-    timeStamp=datetime.datetime.today().date().isoformat()
-    comment="# DS9 region file"
-    outFile.write(comment)
+    outFile.write("# DS9 region file\n")
+    for comment in comments:
+        outFile.write("# %s\n" % comment)
     outFile.write('global dashlist=8 3 width=1 font="helvetica 10 normal" select=1 highlite=1 dash=0 fixed=0 edit=1 move=1 delete=1 include=1 source=1\n')
     for obj in tab:
         outFile.write("fk5;point(%.6f,%.6f) # point=boxcircle color={%s} text={%s}\n" \
